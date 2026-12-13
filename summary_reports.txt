@@ -1,0 +1,37 @@
+# Summary Report
+
+## 1. Business Problem and Dataset
+
+The objective of this project was to develop a Machine Learning model capable of predicting residential house prices using property characteristics. Accurate price prediction can help real estate professionals estimate market values, support buyers and sellers in making informed decisions, and improve property valuation strategies.
+
+The project used the **House Prices dataset (train.csv)**, which contains information about residential properties, including building quality, living area, basement space, garage facilities, neighborhood, construction year, and sale price. The target variable was `SalePrice`.
+
+## 2. Preprocessing and Feature Engineering
+
+Several preprocessing steps were applied to improve data quality and model performance.
+
+- **Missing Value Handling:** Missing categorical values representing absent facilities were filled with "None". Numerical missing values representing absent facilities were replaced with zero, while remaining numerical missing values were filled using the median.
+- **Outlier Removal:** Two unusually large living-area properties with relatively low sale prices were identified and removed to reduce their influence on regression models.
+- **Target Transformation:** The `SalePrice` variable was transformed using `log1p()` to reduce skewness and improve model stability.
+- **Feature Engineering:** New features such as `TotalSF`, `HouseAge`, `RemodAge`, `HasGarage`, and `HasPool` were created to capture property size, age, renovation status, and available facilities.
+- **Encoding:** Ordinal encoding was applied to quality-related variables, while one-hot encoding was used for suitable nominal categorical variables.
+- **Scaling:** StandardScaler was applied to continuous numerical features.
+- **Model Pipeline:** ColumnTransformer and Pipeline were used to organize preprocessing and model training.
+
+## 3. Best Performing Model
+
+The notebook's initial comparison selected **Linear Regression** as the best-performing model, reporting RMSE of approximately $0, MAE of approximately $0, and R² of 1.0000. Ridge Regression also reported extremely low errors, while Random Forest and XGBoost achieved R² values of 0.9873 and 0.9863 respectively.
+
+However, these perfect linear-model results are suspicious. The notebook creates `SalePrice_log` before separating the target, and this column appears in the input features. This causes target leakage, allowing the model to access information derived directly from the answer. Therefore, the reported best model cannot be considered valid until this column is removed and the models are retrained.
+
+## 4. Top Predictive Features and Business Insights
+
+The notebook's extracted feature importance is also affected by target leakage. Therefore, reliable top-three features cannot be confirmed from the current output.
+
+After correcting the leakage, features such as OverallQual, GrLivArea, and TotalSF may be investigated.
+
+These could suggest that property quality, usable living space, and total area influence market value. Real estate professionals can use these insights to assess comparable properties and improve valuation decisions.
+
+## 5. Future Improvements
+
+Future work should remove target leakage, retrain all models, and compare results using a consistent train-test split and cross-validation. More recent property transactions and location-specific market data could improve accuracy. Ensemble methods such as stacking and blending may improve generalization. Bayesian optimization could efficiently tune hyperparameters. Finally, the model should be monitored in production for changing market conditions and prediction errors.
